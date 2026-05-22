@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Placement Prediction System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="card">
+            <div class="header">
+                <p class="tag">Neural Network - Perceptron Project</p>
+                <h1>AI Student Placement Prediction System</h1>
+                <p class="subtitle">Enter student skill details and predict whether the student is placement-ready.</p>
+            </div>
+ 
+            {% if errors %}
+                <div class="error-box">
+                    {% for error in errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+ 
+            <form action="/predict" method="POST" class="prediction-form">
+                <div class="form-group">
+                    <label>Student Name</label>
+                    <input type="text" name="name" placeholder="Enter student name" value="{{ form.name if form else '' }}" required>
+                </div>
+ 
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Coding Skill (0 - 100)</label>
+                        <input type="number" name="coding" min="0" max="100" step="0.01" placeholder="Example: 85" value="{{ form.coding if form else '' }}" required>
+                    </div>
+ 
+                    <div class="form-group">
+                        <label>Aptitude Score (0 - 100)</label>
+                        <input type="number" name="aptitude" min="0" max="100" step="0.01" placeholder="Example: 75" value="{{ form.aptitude if form else '' }}" required>
+                    </div>
+ 
+                    <div class="form-group">
+                        <label>Communication Score (0 - 100)</label>
+                        <input type="number" name="communication" min="0" max="100" step="0.01" placeholder="Example: 70" value="{{ form.communication if form else '' }}" required>
+                    </div>
+ 
+                    <div class="form-group">
+                        <label>CGPA (0 - 10)</label>
+                        <input type="number" name="cgpa" min="0" max="10" step="0.01" placeholder="Example: 8.2" value="{{ form.cgpa if form else '' }}" required>
+                    </div>
+                </div>
+ 
+                <button type="submit">Predict Placement</button>
+            </form>
+ 
+            {% if result %}
+                <div class="result-box {% if result == 'Placed' %}success{% else %}danger{% endif %}">
+                    <h2>{{ name }} - {{ result }}</h2>
+                    <p>{{ message }}</p>
+                    <div class="result-grid">
+                        <div>
+                            <span>Weighted Sum</span>
+                            <strong>{{ weighted_sum }}</strong>
+                        </div>
+                        <div>
+                            <span>Placement Score</span>
+                            <strong>{{ percentage }}%</strong>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+ 
+            <div class="concept-box">
+                <h3>Project Concept Mapping</h3>
+                <table>
+                    <tr>
+                        <th>AI Concept</th>
+                        <th>Project Usage</th>
+                    </tr>
+                    <tr>
+                        <td>Inputs</td>
+                        <td>Coding, Aptitude, Communication, CGPA</td>
+                    </tr>
+                    <tr>
+                        <td>Weights</td>
+                        <td>Importance given to each skill</td>
+                    </tr>
+                    <tr>
+                        <td>Bias</td>
+                        <td>Adjusts the decision boundary</td>
+                    </tr>
+                    <tr>
+                        <td>Activation Function</td>
+                        <td>Converts score into Placed / Not Placed</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+ 
+ 
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+ 
+body {
+    background: linear-gradient(135deg, #eef2ff, #f8fafc);
+    min-height: 100vh;
+    color: #1f2937;
+}
+ 
+.page-wrapper {
+    width: 100%;
+    min-height: 100vh;
+    padding: 40px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+ 
+.card {
+    width: 100%;
+    max-width: 900px;
+    background: #ffffff;
+    padding: 32px;
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+}
+ 
+.header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+ 
+.tag {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #3730a3;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    margin-bottom: 14px;
+    font-weight: bold;
+}
+ 
+h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+ 
+.subtitle {
+    color: #6b7280;
+    line-height: 1.6;
+}
+ 
+.prediction-form {
+    margin-top: 24px;
+}
+ 
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+ 
+.form-group {
+    margin-bottom: 18px;
+}
+ 
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #374151;
+}
+ 
+input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+}
+ 
+input:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+ 
+button {
+    width: 100%;
+    border: none;
+    background: #4f46e5;
+    color: #ffffff;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+ 
+button:hover {
+    background: #4338ca;
+}
+ 
+.error-box {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+ 
+.result-box {
+    margin-top: 28px;
+    padding: 22px;
+    border-radius: 14px;
+    text-align: center;
+}
+ 
+.result-box.success {
+    background: #dcfce7;
+    color: #166534;
+}
+ 
+.result-box.danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+ 
+.result-box h2 {
+    margin-bottom: 8px;
+}
+ 
+.result-grid {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+ 
+.result-grid div {
+    background: rgba(255, 255, 255, 0.7);
+    padding: 16px;
+    border-radius: 12px;
+}
+ 
+.result-grid span {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+ 
+.result-grid strong {
+    font-size: 22px;
+}
+ 
+.concept-box {
+    margin-top: 30px;
+}
+ 
+.concept-box h3 {
+    margin-bottom: 14px;
+}
+ 
+table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow: hidden;
+    border-radius: 12px;
+}
+ 
+th, td {
+    border: 1px solid #e5e7eb;
+    padding: 12px;
+    text-align: left;
+}
+ 
+th {
+    background: #f3f4f6;
+}
+ 
+@media (max-width: 700px) {
+    .card {
+        padding: 22px;
+    }
+ 
+    .grid,
+    .result-grid {
+        grid-template-columns: 1fr;
+    }
+ 
+    h1 {
+        font-size: 24px;
+    }
+}
+ 
+ 
